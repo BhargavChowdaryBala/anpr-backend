@@ -86,6 +86,23 @@ def analyze():
 def health():
     return jsonify({"status": "Backend API is running flawlessly", "ml_url_configured": bool(ML_SERVICE_URL)})
 
+# --- MOCK ENDPOINTS TO PREVENT VERCEL UI CRASHES ---
+@app.route('/api/status', methods=['GET'])
+def get_status():
+    return jsonify({"status": "Cloud Deployment Active. Use Image Checker."})
+
+@app.route('/api/logs', methods=['GET'])
+def get_logs():
+    return jsonify([]) # Return empty logs for Vercel demo
+
+@app.route('/api/list_cameras', methods=['GET'])
+def list_cameras():
+    return jsonify([{"id": 0, "name": "Cloud Deployment Mode (Demo)"}])
+
+@app.route('/api/toggle_live', methods=['POST'])
+def toggle_live():
+    return jsonify({"status": "ignored"})
+
 if __name__ == '__main__':
     # Render assigns the port dynamically
     port = int(os.environ.get('PORT', 10000))
