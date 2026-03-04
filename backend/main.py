@@ -99,9 +99,36 @@ def get_logs():
 def list_cameras():
     return jsonify([{"id": 0, "name": "Cloud Deployment Mode (Demo)"}])
 
-@app.route('/api/toggle_live', methods=['POST'])
+@app.route('/api/toggle_live', methods=['POST', 'OPTIONS'])
 def toggle_live():
+    if request.method == 'OPTIONS': return '', 200
     return jsonify({"status": "ignored"})
+
+@app.route('/api/reset_camera', methods=['POST', 'OPTIONS'])
+def reset_camera():
+    if request.method == 'OPTIONS': return '', 200
+    return jsonify({"status": "success"})
+
+@app.route('/api/process_frame', methods=['POST', 'OPTIONS'])
+def process_frame():
+    if request.method == 'OPTIONS': return '', 200
+    return jsonify({"status": "Cloud Mode Active", "image": None})
+
+@app.route('/api/upload_video', methods=['POST', 'OPTIONS'])
+def upload_video():
+    if request.method == 'OPTIONS':
+        return '', 200
+    # Return a graceful error message indicating this feature is disabled on the free cloud tier
+    return jsonify({"error": "Video analysis is extremely resource intensive and is disabled on the free cloud deployment. Please use the Local Host version for video processing, or use the Image Checker here."}), 400
+
+@app.route('/api/process_uploaded_video', methods=['POST'])
+def process_uploaded_video():
+    return jsonify({"status": "error"}), 400
+
+@app.route('/api/upload_status', methods=['GET'])
+def upload_status():
+    # Force the UI to show an error state so the progress bar stops polling
+    return jsonify({"status": "error", "progress": 0})
 
 if __name__ == '__main__':
     # Render assigns the port dynamically
